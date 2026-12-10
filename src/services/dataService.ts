@@ -173,6 +173,31 @@ export async function searchPenugasan(
   return data as { items: PenugasanView[]; total_count: number; ambang_hari: number };
 }
 
+export async function fetchAllPages<T>(
+  loadPage: (page: number, pageSize: number) => Promise<{ items: T[]; total_count: number }>,
+): Promise<T[]> {
+  const pageSize = 200;
+  const items: T[] = [];
+  let totalCount = Number.POSITIVE_INFINITY;
+  let page = 1;
+
+  while (items.length < totalCount) {
+    const result = await loadPage(page, pageSize);
+    items.push(...result.items);
+    totalCount = result.total_count;
+    if (result.items.length === 0) break;
+    page += 1;
+  }
+
+  return items;
+}
+
+export async function searchAllPenugasan(params: SearchFilterParams): Promise<PenugasanView[]> {
+  return fetchAllPages((page, pageSize) =>
+    searchPenugasan({ ...params, page, pageSize }),
+  );
+}
+
 export async function fetchDashboardStats(): Promise<DashboardStats> {
   if (isDemoMode) return demoDb.stats();
   const client = requireClient();

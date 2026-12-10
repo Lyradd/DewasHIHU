@@ -1,4 +1,3 @@
-import ExcelJS from 'exceljs';
 import {
   formatDateIndo,
   formatDewasDisplayTitle,
@@ -23,6 +22,7 @@ function triggerDownload(blob: Blob, filename: string) {
 export async function exportFilteredExcel(rows: PenugasanView[]): Promise<void> {
   if (!rows.length) throw new Error('Tidak ada data untuk diekspor.');
 
+  const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   wb.creator = 'DEWAS-HIHU Kemdiktisaintek';
   const ws = wb.addWorksheet('Data Dewas BLU', {
@@ -178,6 +178,7 @@ export async function exportOpenFormat(
 
 /** Templat impor data awal Excel (FR-EXP-03) */
 export async function downloadImportTemplate(): Promise<void> {
+  const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet('Template Impor Dewas');
   ws.columns = [
@@ -249,6 +250,7 @@ export async function parseAndValidateImportExcel(
   file: File,
   bluList: PtnBlu[],
 ): Promise<ParsedImportRow[]> {
+  const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   const buffer = await file.arrayBuffer();
   await wb.xlsx.load(buffer);
