@@ -6,6 +6,7 @@ import {
   fetchDashboardStats,
   fetchNotifications,
   fetchPtnBluList,
+  searchAllPenugasan,
   searchPenugasan,
 } from '@/services/dataService';
 import { exportFilteredExcel, exportOpenFormat } from '@/services/exportImportService';
@@ -207,8 +208,9 @@ function MainWorkspace() {
 
   const handleExport = async (kind: 'excel' | 'csv' | 'json') => {
     try {
-      if (kind === 'excel') await exportFilteredExcel(items);
-      else await exportOpenFormat(items, kind);
+      const allFilteredItems = await searchAllPenugasan(filters);
+      if (kind === 'excel') await exportFilteredExcel(allFilteredItems);
+      else await exportOpenFormat(allFilteredItems, kind);
       notify(`Ekspor ${kind.toUpperCase()} berhasil diunduh.`, 'success');
     } catch (err) {
       notify((err as Error).message, 'error');

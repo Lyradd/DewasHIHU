@@ -1,6 +1,6 @@
-# Audit Teknis Prototipe `DEWAS HIHU.html`
+# Audit Teknis Prototipe DEWAS-HIHU (Sumber Legacy)
 
-Hasil ekstraksi dari [DEWAS HIHU.html](../DEWAS%20HIHU.html) (2.603 baris) sebagai acuan migrasi skema, logika bisnis, dan antarmuka menuju aplikasi produksi sesuai `ACTION_PLAN.md`.
+Hasil ekstraksi dari prototipe single-file HTML (2.603 baris) sebelum sumbernya dihapus dari working tree. Dokumen ini mempertahankan informasi penting sebagai acuan migrasi skema, logika bisnis, dan antarmuka sesuai `ACTION_PLAN.md`; data transaksi sendiri tersimpan di Supabase, bukan di HTML.
 
 ---
 
@@ -15,7 +15,7 @@ Hasil ekstraksi dari [DEWAS HIHU.html](../DEWAS%20HIHU.html) (2.603 baris) sebag
 ---
 
 ## 2. Temuan Keamanan Kritis pada Prototipe
-1. **Kunci & URL Supabase tertanam di klien** (`DEWAS HIHU.html` baris 823–824): `SUPABASE_URL` dan `SUPABASE_KEY` (`sb_publishable_...`) dikirim bersama `apikey` dan `Authorization: Bearer` di setiap request REST.
+1. **Kunci & URL Supabase tertanam di klien** (baris 823–824 pada sumber sebelum dihapus): URL proyek dan `sb_publishable` key (kunci publik) dikirim bersama `apikey` dan `Authorization: Bearer` di setiap request REST. Nilai untuk konfigurasi lokal workspace dipindahkan ke `.env` yang diabaikan Git; jangan gunakan `service_role` atau secret key di klien.
 2. **Autentikasi RPC & Sesi di `localStorage`** (baris 825, 1192, 2586):
    - Login memakai RPC `padawas_login`; pengelolaan user memakai `padawas_list_users`, `padawas_create_user`, `padawas_update_role`.
    - Sesi disimpan di `localStorage` (`padawas_auth_session`), bukan cookie `HttpOnly` & `Secure` (`NFR-SEC-07`).
@@ -160,4 +160,19 @@ Kolom yang dipakai oleh prototipe:
 ### 5.4 Identitas Visual Prototipe
 - Warna utama: gradien `emerald-800` / `emerald-700` / `teal-700` dengan latar `slate-50`.
 - Status badge: `emerald` (Aktif / SK Terbit), `amber` (Segera Berakhir / Proses SK), `rose` (Berakhir), `slate` (Belum ada tanggal).
-- Logo Kemdiktisaintek tersedia sebagai PNG base64 pada baris 38 `DEWAS HIHU.html`.
+- Logo Kemdiktisaintek tersedia sebagai PNG base64 pada sumber lama; aset yang sama digunakan oleh aplikasi baru di `public/logo-kemdiktisaintek.png`.
+
+### 5.5 Navigasi dan Pilihan Antarmuka Penting
+- Tab prototipe: Data Dewas, Statistik, Daftar Akun, dan Log Aktivitas.
+- Role yang dapat dipilih: `admin_viewer` (lihat/cari), `admin_editor` (tambah/edit data), dan `admin_utama` (akses penuh); tab akun dan log dibatasi untuk admin utama.
+- Filter utama: BLU, unsur, status SK (`Sudah Terbit` / `Proses`), rentang tahun, status masa jabatan (`Aktif` / `Segera Berakhir` / `Sudah Berakhir`), dan remunerasi.
+- Jenis pencatatan pergantian: pejabat baru Ex Officio, Ex Officio jabatan lain, dan non-Ex Officio.
+- Aksi yang dicatat pada log: edit data, tambah data, pergantian pejabat Ex Officio, pembuatan akun, dan perubahan role.
+
+## 6. Informasi yang Dipertahankan Setelah Penghapusan Sumber
+- Pemetaan field, RPC, risiko, aturan bisnis, daftar 53 PTN BLU/status remunerasi, pilihan UI, format ekspor, dan identitas visual dicatat dalam audit ini.
+- Daftar 53 PTN BLU juga tersedia pada seed `supabase/migrations/0004_seed_ptn_blu.sql` dan seed mode demo aplikasi.
+- Logo dari prototipe sudah tersedia sebagai aset aplikasi baru di `public/logo-kemdiktisaintek.png`.
+- HTML lama mengambil baris data melalui REST API Supabase; tidak ada snapshot transaksi Dewas yang perlu diekstrak dari file tersebut. Penghapusan file tidak menghapus data di proyek Supabase.
+- URL dan publishable key untuk workspace ini disimpan dalam `.env` lokal yang diabaikan Git. Sesi browser lama bersifat sementara dan tidak dipindahkan ke autentikasi aplikasi baru.
+- Implementasi UI/JavaScript lama telah digantikan oleh aplikasi React/TypeScript; mempertahankan kode duplikatnya tidak diperlukan untuk menjalankan aplikasi baru.
